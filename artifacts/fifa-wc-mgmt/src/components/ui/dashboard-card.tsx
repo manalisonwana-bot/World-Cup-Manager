@@ -43,7 +43,7 @@ export const DashboardCard = React.memo(({ title, value, icon: Icon, description
                 "inline-flex items-center",
                 trend.value > 0 ? "text-emerald-500" : trend.value < 0 ? "text-destructive" : ""
               )}>
-                {trend.value > 0 ? '↑' : trend.value < 0 ? '↓' : ''} {Math.abs(trend.value)}%
+                {`${trend.value > 0 ? '↑' : trend.value < 0 ? '↓' : ''}${Math.abs(trend.value)}%`}
               </span>
             )}
             {description}

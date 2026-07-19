@@ -18,7 +18,7 @@ describe('DashboardCard', () => {
 
   it('renders trend if provided', () => {
     render(<DashboardCard title="Growth" value="500" icon={Users} trend={{ value: 15, label: 'vs last month' }} />);
-    expect(screen.getByText('15%')).toBeInTheDocument();
+    expect(screen.getByText(/↑15%/)).toBeInTheDocument();
   });
   
   it('applies variant classes correctly', () => {
