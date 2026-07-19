@@ -3,20 +3,34 @@ info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: FIFA World Cup Management API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: teams
+    description: Team management
+  - name: stadiums
+    description: Stadium/venue management
+  - name: matches
+    description: Match schedule management
+  - name: gates
+    description: Gate management
+  - name: crowd
+    description: Crowd management
+  - name: incidents
+    description: Security incidents
+  - name: dashboard
+    description: Dashboard & analytics
+
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,6 +38,617 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  # ── Teams ──────────────────────────────────────────────────────────────────
+  /teams:
+    get:
+      operationId: listTeams
+      tags: [teams]
+      summary: List all teams
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Team"
+    post:
+      operationId: createTeam
+      tags: [teams]
+      summary: Create a team
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TeamInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Team"
+
+  /teams/{id}:
+    get:
+      operationId: getTeam
+      tags: [teams]
+      summary: Get a team by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Team"
+        "404":
+          description: Not found
+    patch:
+      operationId: updateTeam
+      tags: [teams]
+      summary: Update a team
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TeamUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Team"
+    delete:
+      operationId: deleteTeam
+      tags: [teams]
+      summary: Delete a team
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  # ── Stadiums ───────────────────────────────────────────────────────────────
+  /stadiums:
+    get:
+      operationId: listStadiums
+      tags: [stadiums]
+      summary: List all stadiums
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Stadium"
+    post:
+      operationId: createStadium
+      tags: [stadiums]
+      summary: Create a stadium
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/StadiumInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Stadium"
+
+  /stadiums/{id}:
+    get:
+      operationId: getStadium
+      tags: [stadiums]
+      summary: Get a stadium by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Stadium"
+        "404":
+          description: Not found
+    patch:
+      operationId: updateStadium
+      tags: [stadiums]
+      summary: Update a stadium
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/StadiumUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Stadium"
+    delete:
+      operationId: deleteStadium
+      tags: [stadiums]
+      summary: Delete a stadium
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  # ── Matches ────────────────────────────────────────────────────────────────
+  /matches:
+    get:
+      operationId: listMatches
+      tags: [matches]
+      summary: List all matches
+      parameters:
+        - name: status
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [scheduled, live, completed]
+        - name: stage
+          in: query
+          required: false
+          schema:
+            type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Match"
+    post:
+      operationId: createMatch
+      tags: [matches]
+      summary: Create a match
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MatchInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Match"
+
+  /matches/{id}:
+    get:
+      operationId: getMatch
+      tags: [matches]
+      summary: Get a match by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Match"
+        "404":
+          description: Not found
+    patch:
+      operationId: updateMatch
+      tags: [matches]
+      summary: Update a match
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MatchUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Match"
+    delete:
+      operationId: deleteMatch
+      tags: [matches]
+      summary: Delete a match
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  # ── Gates ──────────────────────────────────────────────────────────────────
+  /gates:
+    get:
+      operationId: listGates
+      tags: [gates]
+      summary: List gates, optionally filtered by stadium
+      parameters:
+        - name: stadiumId
+          in: query
+          required: false
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Gate"
+    post:
+      operationId: createGate
+      tags: [gates]
+      summary: Create a gate
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/GateInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Gate"
+
+  /gates/{id}:
+    get:
+      operationId: getGate
+      tags: [gates]
+      summary: Get a gate by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Gate"
+        "404":
+          description: Not found
+    patch:
+      operationId: updateGate
+      tags: [gates]
+      summary: Update a gate
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/GateUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Gate"
+    delete:
+      operationId: deleteGate
+      tags: [gates]
+      summary: Delete a gate
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /gates/{id}/toggle:
+    post:
+      operationId: toggleGateStatus
+      tags: [gates]
+      summary: Toggle gate open/closed
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Gate"
+
+  # ── Crowd ──────────────────────────────────────────────────────────────────
+  /crowd:
+    get:
+      operationId: listCrowdRecords
+      tags: [crowd]
+      summary: List crowd records
+      parameters:
+        - name: stadiumId
+          in: query
+          required: false
+          schema:
+            type: integer
+        - name: matchId
+          in: query
+          required: false
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/CrowdRecord"
+    post:
+      operationId: createCrowdRecord
+      tags: [crowd]
+      summary: Log a crowd count snapshot
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CrowdRecordInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CrowdRecord"
+
+  /crowd/live:
+    get:
+      operationId: getLiveCrowd
+      tags: [crowd]
+      summary: Get latest crowd snapshot per stadium
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/LiveCrowdStat"
+
+  # ── Incidents ──────────────────────────────────────────────────────────────
+  /incidents:
+    get:
+      operationId: listIncidents
+      tags: [incidents]
+      summary: List security incidents
+      parameters:
+        - name: severity
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [low, medium, high, critical]
+        - name: status
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [open, investigating, resolved]
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Incident"
+    post:
+      operationId: createIncident
+      tags: [incidents]
+      summary: Report a security incident
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/IncidentInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Incident"
+
+  /incidents/{id}:
+    get:
+      operationId: getIncident
+      tags: [incidents]
+      summary: Get incident by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Incident"
+        "404":
+          description: Not found
+    patch:
+      operationId: updateIncident
+      tags: [incidents]
+      summary: Update incident status
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/IncidentUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Incident"
+
+  # ── Dashboard ──────────────────────────────────────────────────────────────
+  /dashboard/summary:
+    get:
+      operationId: getDashboardSummary
+      tags: [dashboard]
+      summary: High-level KPI summary
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DashboardSummary"
+
+  /dashboard/activity:
+    get:
+      operationId: getRecentActivity
+      tags: [dashboard]
+      summary: Recent activity feed
+      parameters:
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            default: 20
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ActivityItem"
+
+  /dashboard/attendance-chart:
+    get:
+      operationId: getAttendanceChart
+      tags: [dashboard]
+      summary: Attendance by match for charts
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/AttendanceChartPoint"
+
+  /dashboard/gate-stats:
+    get:
+      operationId: getGateStats
+      tags: [dashboard]
+      summary: Gate status breakdown counts
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GateStats"
+
 components:
   schemas:
     HealthStatus:
@@ -31,6 +656,273 @@ components:
       properties:
         status:
           type: string
-      required:
-        - status
+      required: [status]
 
+    # ── Teams ────────────────────────────────────────────────────────────────
+    Team:
+      type: object
+      required: [id, name, country, flagCode, groupName, wins, draws, losses, goalsFor, goalsAgainst, createdAt]
+      properties:
+        id:            { type: integer }
+        name:          { type: string }
+        country:       { type: string }
+        flagCode:      { type: string, description: "ISO 3166-1 alpha-2 country code" }
+        groupName:     { type: string }
+        coach:         { type: ["string", "null"] }
+        wins:          { type: integer }
+        draws:         { type: integer }
+        losses:        { type: integer }
+        goalsFor:      { type: integer }
+        goalsAgainst:  { type: integer }
+        createdAt:     { type: string, format: date-time }
+
+    TeamInput:
+      type: object
+      required: [name, country, flagCode, groupName]
+      properties:
+        name:         { type: string, minLength: 1 }
+        country:      { type: string, minLength: 1 }
+        flagCode:     { type: string, minLength: 2, maxLength: 2 }
+        groupName:    { type: string }
+        coach:        { type: string }
+        wins:         { type: integer, default: 0 }
+        draws:        { type: integer, default: 0 }
+        losses:       { type: integer, default: 0 }
+        goalsFor:     { type: integer, default: 0 }
+        goalsAgainst: { type: integer, default: 0 }
+
+    TeamUpdate:
+      type: object
+      properties:
+        name:         { type: string }
+        country:      { type: string }
+        flagCode:     { type: string }
+        groupName:    { type: string }
+        coach:        { type: string }
+        wins:         { type: integer }
+        draws:        { type: integer }
+        losses:       { type: integer }
+        goalsFor:     { type: integer }
+        goalsAgainst: { type: integer }
+
+    # ── Stadiums ─────────────────────────────────────────────────────────────
+    Stadium:
+      type: object
+      required: [id, name, city, country, capacity, lat, lng, createdAt]
+      properties:
+        id:        { type: integer }
+        name:      { type: string }
+        city:      { type: string }
+        country:   { type: string }
+        capacity:  { type: integer }
+        lat:       { type: number }
+        lng:       { type: number }
+        createdAt: { type: string, format: date-time }
+
+    StadiumInput:
+      type: object
+      required: [name, city, country, capacity, lat, lng]
+      properties:
+        name:     { type: string, minLength: 1 }
+        city:     { type: string }
+        country:  { type: string }
+        capacity: { type: integer, minimum: 1 }
+        lat:      { type: number }
+        lng:      { type: number }
+
+    StadiumUpdate:
+      type: object
+      properties:
+        name:     { type: string }
+        city:     { type: string }
+        country:  { type: string }
+        capacity: { type: integer }
+        lat:      { type: number }
+        lng:      { type: number }
+
+    # ── Matches ──────────────────────────────────────────────────────────────
+    Match:
+      type: object
+      required: [id, homeTeamId, awayTeamId, stadiumId, kickoffTime, status, stage, scoreHome, scoreAway, createdAt]
+      properties:
+        id:             { type: integer }
+        homeTeamId:     { type: integer }
+        awayTeamId:     { type: integer }
+        stadiumId:      { type: integer }
+        kickoffTime:    { type: string, format: date-time }
+        status:         { type: string, enum: [scheduled, live, completed] }
+        stage:          { type: string, enum: [group, round_of_16, quarter_final, semi_final, third_place, final] }
+        scoreHome:      { type: integer }
+        scoreAway:      { type: integer }
+        attendance:     { type: ["integer", "null"] }
+        homeTeam:       { $ref: "#/components/schemas/Team" }
+        awayTeam:       { $ref: "#/components/schemas/Team" }
+        stadium:        { $ref: "#/components/schemas/Stadium" }
+        createdAt:      { type: string, format: date-time }
+
+    MatchInput:
+      type: object
+      required: [homeTeamId, awayTeamId, stadiumId, kickoffTime, stage]
+      properties:
+        homeTeamId:  { type: integer }
+        awayTeamId:  { type: integer }
+        stadiumId:   { type: integer }
+        kickoffTime: { type: string, format: date-time }
+        stage:       { type: string, enum: [group, round_of_16, quarter_final, semi_final, third_place, final] }
+        status:      { type: string, enum: [scheduled, live, completed], default: scheduled }
+
+    MatchUpdate:
+      type: object
+      properties:
+        homeTeamId:  { type: integer }
+        awayTeamId:  { type: integer }
+        stadiumId:   { type: integer }
+        kickoffTime: { type: string, format: date-time }
+        stage:       { type: string }
+        status:      { type: string, enum: [scheduled, live, completed] }
+        scoreHome:   { type: integer }
+        scoreAway:   { type: integer }
+        attendance:  { type: integer }
+
+    # ── Gates ────────────────────────────────────────────────────────────────
+    Gate:
+      type: object
+      required: [id, stadiumId, name, status, entryCount, capacity, gateType, createdAt]
+      properties:
+        id:         { type: integer }
+        stadiumId:  { type: integer }
+        name:       { type: string }
+        status:     { type: string, enum: [open, closed, maintenance] }
+        entryCount: { type: integer }
+        capacity:   { type: integer }
+        gateType:   { type: string, enum: [main, vip, media, emergency, staff] }
+        createdAt:  { type: string, format: date-time }
+
+    GateInput:
+      type: object
+      required: [stadiumId, name, capacity, gateType]
+      properties:
+        stadiumId:  { type: integer }
+        name:       { type: string, minLength: 1 }
+        capacity:   { type: integer, minimum: 1 }
+        gateType:   { type: string, enum: [main, vip, media, emergency, staff] }
+        status:     { type: string, enum: [open, closed, maintenance], default: closed }
+        entryCount: { type: integer, default: 0 }
+
+    GateUpdate:
+      type: object
+      properties:
+        name:       { type: string }
+        status:     { type: string, enum: [open, closed, maintenance] }
+        entryCount: { type: integer }
+        capacity:   { type: integer }
+        gateType:   { type: string }
+
+    # ── Crowd ────────────────────────────────────────────────────────────────
+    CrowdRecord:
+      type: object
+      required: [id, stadiumId, count, recordedAt]
+      properties:
+        id:         { type: integer }
+        stadiumId:  { type: integer }
+        matchId:    { type: ["integer", "null"] }
+        count:      { type: integer }
+        recordedAt: { type: string, format: date-time }
+
+    CrowdRecordInput:
+      type: object
+      required: [stadiumId, count]
+      properties:
+        stadiumId: { type: integer }
+        matchId:   { type: integer }
+        count:     { type: integer, minimum: 0 }
+
+    LiveCrowdStat:
+      type: object
+      required: [stadiumId, stadiumName, capacity, currentCount, occupancyPct, lastUpdated]
+      properties:
+        stadiumId:    { type: integer }
+        stadiumName:  { type: string }
+        capacity:     { type: integer }
+        currentCount: { type: integer }
+        occupancyPct: { type: number }
+        lastUpdated:  { type: string, format: date-time }
+
+    # ── Incidents ────────────────────────────────────────────────────────────
+    Incident:
+      type: object
+      required: [id, stadiumId, type, severity, description, status, reportedAt]
+      properties:
+        id:          { type: integer }
+        stadiumId:   { type: integer }
+        matchId:     { type: ["integer", "null"] }
+        gateId:      { type: ["integer", "null"] }
+        type:        { type: string, enum: [crowd_surge, unauthorized_entry, fire, medical, disturbance, equipment_failure, other] }
+        severity:    { type: string, enum: [low, medium, high, critical] }
+        description: { type: string }
+        status:      { type: string, enum: [open, investigating, resolved] }
+        reportedAt:  { type: string, format: date-time }
+        resolvedAt:  { type: ["string", "null"], format: date-time }
+
+    IncidentInput:
+      type: object
+      required: [stadiumId, type, severity, description]
+      properties:
+        stadiumId:   { type: integer }
+        matchId:     { type: integer }
+        gateId:      { type: integer }
+        type:        { type: string, enum: [crowd_surge, unauthorized_entry, fire, medical, disturbance, equipment_failure, other] }
+        severity:    { type: string, enum: [low, medium, high, critical] }
+        description: { type: string, minLength: 1 }
+        status:      { type: string, enum: [open, investigating, resolved], default: open }
+
+    IncidentUpdate:
+      type: object
+      properties:
+        status:      { type: string, enum: [open, investigating, resolved] }
+        description: { type: string }
+        resolvedAt:  { type: string, format: date-time }
+
+    # ── Dashboard ────────────────────────────────────────────────────────────
+    DashboardSummary:
+      type: object
+      required: [totalTeams, totalStadiums, totalMatches, scheduledMatches, liveMatches, completedMatches, totalAttendance, openGates, openIncidents, criticalIncidents]
+      properties:
+        totalTeams:        { type: integer }
+        totalStadiums:     { type: integer }
+        totalMatches:      { type: integer }
+        scheduledMatches:  { type: integer }
+        liveMatches:       { type: integer }
+        completedMatches:  { type: integer }
+        totalAttendance:   { type: integer }
+        openGates:         { type: integer }
+        openIncidents:     { type: integer }
+        criticalIncidents: { type: integer }
+
+    ActivityItem:
+      type: object
+      required: [id, type, message, timestamp]
+      properties:
+        id:        { type: string }
+        type:      { type: string, enum: [match, gate, crowd, incident, team] }
+        message:   { type: string }
+        timestamp: { type: string, format: date-time }
+        severity:  { type: ["string", "null"] }
+
+    AttendanceChartPoint:
+      type: object
+      required: [matchLabel, attendance, capacity]
+      properties:
+        matchLabel:  { type: string }
+        attendance:  { type: integer }
+        capacity:    { type: integer }
+        occupancyPct: { type: number }
+
+    GateStats:
+      type: object
+      required: [open, closed, maintenance, total]
+      properties:
+        open:        { type: integer }
+        closed:      { type: integer }
+        maintenance: { type: integer }
+        total:       { type: integer }
